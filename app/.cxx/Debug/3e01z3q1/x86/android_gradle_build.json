@@ -1,0 +1,47 @@
+{
+  "buildFiles": [
+    "/home/cmardini/AndroidStudioProjects/nback_Lab/app/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/home/cmardini/Android/Sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/cmardini/AndroidStudioProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/home/cmardini/Android/Sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/cmardini/AndroidStudioProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "JniBridge::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "JniBridge",
+      "output": "/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86/libJniBridge.so",
+      "runtimeFiles": [
+        "/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86/libnback_cimpl.so"
+      ]
+    },
+    "nback_cimpl::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "x86",
+      "artifactName": "nback_cimpl",
+      "output": "/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86/libnback_cimpl.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/home/cmardini/Android/Sdk/ndk/25.1.8937393/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/home/cmardini/Android/Sdk/ndk/25.1.8937393/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [
+    "c"
+  ],
+  "cppFileExtensions": []
+}

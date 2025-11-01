@@ -1,0 +1,5 @@
+# ninja log v5
+0	32	1762012703605615307	CMakeFiles/nback_cimpl.dir/nback.c.o	70c0194037cd1186
+0	33	1762012703606615335	CMakeFiles/JniBridge.dir/JniBridge.c.o	3517f677ec3c7bbc
+32	63	1762012703635616111	/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libnback_cimpl.so	adbd9d132a381a4e
+63	79	1762012703652616567	/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libJniBridge.so	957db0c6f60c4e70
