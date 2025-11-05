@@ -1,19 +1,19 @@
 {
   "buildFiles": [
-    "/home/cmardini/AndroidStudioProjects/nback_Lab/app/src/main/cpp/CMakeLists.txt"
+    "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/src/main/cpp/CMakeLists.txt"
   ],
   "cleanCommandsComponents": [
     [
       "/home/cmardini/Android/Sdk/cmake/3.22.1/bin/ninja",
       "-C",
-      "/home/cmardini/AndroidStudioProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86_64",
+      "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86_64",
       "clean"
     ]
   ],
   "buildTargetsCommandComponents": [
     "/home/cmardini/Android/Sdk/cmake/3.22.1/bin/ninja",
     "-C",
-    "/home/cmardini/AndroidStudioProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86_64",
+    "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86_64",
     "{LIST_OF_TARGETS_TO_BUILD}"
   ],
   "libraries": {
@@ -21,16 +21,16 @@
       "toolchain": "toolchain",
       "abi": "x86_64",
       "artifactName": "JniBridge",
-      "output": "/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libJniBridge.so",
+      "output": "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libJniBridge.so",
       "runtimeFiles": [
-        "/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libnback_cimpl.so"
+        "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libnback_cimpl.so"
       ]
     },
     "nback_cimpl::@6890427a1f51a3e7e1df": {
       "toolchain": "toolchain",
       "abi": "x86_64",
       "artifactName": "nback_cimpl",
-      "output": "/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libnback_cimpl.so",
+      "output": "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64/libnback_cimpl.so",
       "runtimeFiles": []
     }
   },

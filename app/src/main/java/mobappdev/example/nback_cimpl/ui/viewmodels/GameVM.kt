@@ -44,6 +44,8 @@ interface GameViewModel {
     fun startGame()
 
     fun checkMatch()
+
+    fun resetFeedbackState()
 }
 
 class GameVM(
@@ -78,6 +80,17 @@ class GameVM(
     override fun startGame() {
         job?.cancel()  // Cancel any existing game loop
 
+        val totalEvents = 10 // Hårdkodat värde för Basic grade, baserat på det befintliga skeleton-koden
+
+        // Återställer tillståndet vid start av nytt spel
+        _gameState.value = _gameState.value.copy(
+            eventValue = -1,
+            currentEventIndex = -1,
+            totalEvents = totalEvents,
+            correctResponses = 0
+        )
+        _score.value = 0
+
         // Get the events from our C-model (returns IntArray, so we need to convert to Array<Int>)
         events = nBackHelper.generateNBackString(10, 9, 30, nBack).toList().toTypedArray()  // Todo Higher Grade: currently the size etc. are hardcoded, make these based on user input
         Log.d("GameVM", "The following sequence was generated: ${events.contentToString()}")
@@ -88,27 +101,106 @@ class GameVM(
                 GameType.AudioVisual -> runAudioVisualGame()
                 GameType.Visual -> runVisualGame(events)
             }
-            // Todo: update the highscore
+            // Todo: update the highscore - implementerat
+            // Hantera highscore när spelet är slut
+            if (_score.value > _highscore.value) {
+                userPreferencesRepository.saveHighScore(_score.value) // Sparar highscore persistent [cite: 132]
+            }
         }
     }
 
     override fun checkMatch() {
-        /**
-         * Todo: This function should check if there is a match when the user presses a match button
-         * Make sure the user can only register a match once for each event.
-         */
-    }
-    private fun runAudioGame() {
-        // Todo: Make work for Basic grade
+        // Kontrollera att spelet är igång och att vi är efter n-back-positionen
+        if (job?.isActive == true && gameState.value.currentEventIndex >= nBack && !gameState.value.hasUserAttemptedMatch) {
+
+            // Markera att användaren har försökt matcha den här händelsen
+            _gameState.value = _gameState.value.copy(hasUserAttemptedMatch = true)
+
+            // KONTROLL:
+            if (gameState.value.isMatchExpected) {
+                // Rätt gissning: Match förväntades OCH användaren tryckte
+                _score.value += 1
+                _gameState.value = _gameState.value.copy(
+                    correctResponses = gameState.value.correctResponses + 1,
+                    feedbackState = FeedbackState.NONE) // Se till att det är NONE vid korrekt gissning
+                Log.d("GameVM", "Correct Match!")
+            } else {
+                // Fel gissning: Ingen match förväntades, men användaren tryckte
+                // Använder poängavdrag som "Non-offensive feedback" [cite: 127]
+                _score.value -= 1
+                _gameState.value = _gameState.value.copy(
+                    feedbackState = FeedbackState.INCORRECT_MATCH // SÄTT FEEDBACK TILL INCORRECT
+                )
+                Log.d("GameVM", "Incorrect Match: No match expected. Penalty applied.")
+
+                // OBS! För mer visuell feedback (animering av knapp t.ex.) behöver du
+                // ett nytt StateFlow som GameScreen kan observera.
+            }
+        } else if (gameState.value.hasUserAttemptedMatch) {
+            Log.d("GameVM", "Already attempted match for this event.")
+        }
     }
 
+    // NY FUNKTION: För att återställa feedback-tillståndet efter animationen
+    override fun resetFeedbackState() {
+        _gameState.value = _gameState.value.copy(feedbackState = FeedbackState.NONE)
+    }
+
+    // NY FUNKTION: runAudioGame
+    private suspend fun runAudioGame() {
+        // Denna loop driver det auditiva spelet
+        for (i in events.indices) {
+            val event = events[i]
+
+            // 1. Kontrollera matchningsförväntan
+            val isMatch = i >= nBack && events[i] == events[i - nBack]
+
+            _gameState.value = gameState.value.copy(
+                currentEventIndex = i,
+                isMatchExpected = isMatch,
+                hasUserAttemptedMatch = false
+                // eventValue kan lämnas okonfigurerad då vi inte visar visuell stimuli
+            )
+
+            // TODO: Spela upp ljudet för 'event' (t.ex. bokstav 1-9)
+
+            // 2. Kontrollera om match missades (gäller för event efter n-back-positionen)
+            if (i >= nBack && gameState.value.isMatchExpected && !gameState.value.hasUserAttemptedMatch) {
+                // Missad match (True Negative) - Användaren tryckte inte när de skulle
+                _score.value -= 1 // Ger negativ feedback/poängavdrag
+                Log.d("GameVM", "Missed Match! Penalty applied.")
+            }
+
+            delay(eventInterval)
+        }
+    }
+    // UPPDATERAD FUNKTION: runVisualGame
     private suspend fun runVisualGame(events: Array<Int>){
-        // Todo: Replace this code for actual game code
-        for (value in events) {
-            _gameState.value = _gameState.value.copy(eventValue = value)
+        for (i in events.indices) {
+            val event = events[i]
+
+            // 1. Kontrollera matchningsförväntan
+            val isMatch = i >= nBack && events[i] == events[i - nBack]
+
+            _gameState.value = gameState.value.copy(
+                eventValue = event,
+                currentEventIndex = i,
+                isMatchExpected = isMatch,
+                hasUserAttemptedMatch = false
+            )
+
+            // 2. Kontrollera om match missades (gäller för event efter n-back-positionen)
+            if (i >= nBack && gameState.value.isMatchExpected && !gameState.value.hasUserAttemptedMatch) {
+                // Missad match (True Negative) - Användaren tryckte inte när de skulle
+                _score.value -= 1 // Ger negativ feedback/poängavdrag
+                Log.d("GameVM", "Missed Match! Penalty applied.")
+            }
+
             delay(eventInterval)
         }
 
+        // Slut på spelet
+        _gameState.value = _gameState.value.copy(eventValue = -1, currentEventIndex = -1)
     }
 
     private fun runAudioVisualGame(){
@@ -141,10 +233,21 @@ enum class GameType{
     AudioVisual
 }
 
+// NY ENUM: För att hantera visuell feedback
+enum class FeedbackState {
+    NONE,
+    INCORRECT_MATCH, // Användaren tryckte på match-knappen när det inte var en match
+}
 data class GameState(
-    // You can use this state to push values from the VM to your UI.
-    val gameType: GameType = GameType.Visual,  // Type of the game
-    val eventValue: Int = -1  // The value of the array string
+    // Du kan använda detta tillstånd för att skicka värden från VM till ditt UI.
+    val gameType: GameType = GameType.Visual,  // Typ av spelet
+    val eventValue: Int = -1,  // Värdet på array-strängen (används för Visuell stimuli)
+    val currentEventIndex: Int = -1, // NY: Spåra aktuell händelse (t.ex. 0 till 9)
+    val totalEvents: Int = 10,       // NY: Totalt antal händelser i omgången
+    val isMatchExpected: Boolean = false, // NY: Är en match förväntad just nu?
+    val hasUserAttemptedMatch: Boolean = false, // NY: Har användaren redan försökt matcha den här händelsen?
+    val correctResponses: Int = 0,    // NY: Antal korrekta svar
+    val feedbackState: FeedbackState = FeedbackState.NONE,
 )
 
 class FakeVM: GameViewModel{
@@ -164,5 +267,8 @@ class FakeVM: GameViewModel{
     }
 
     override fun checkMatch() {
+    }
+
+    override fun resetFeedbackState() {
     }
 }

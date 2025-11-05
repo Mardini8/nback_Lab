@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import mobappdev.example.nback_cimpl.R
 import mobappdev.example.nback_cimpl.ui.viewmodels.FakeVM
 import mobappdev.example.nback_cimpl.ui.viewmodels.GameViewModel
+import mobappdev.example.nback_cimpl.ui.viewmodels.GameType
 
 /**
  * This is the Home screen composable
@@ -49,12 +50,17 @@ import mobappdev.example.nback_cimpl.ui.viewmodels.GameViewModel
 
 @Composable
 fun HomeScreen(
-    vm: GameViewModel
+    vm: GameViewModel,
+    navigateToGame: () -> Unit
 ) {
-    val highscore by vm.highscore.collectAsState()  // Highscore is its own StateFlow
+    val highscore by vm.highscore.collectAsState()
     val gameState by vm.gameState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    // Hårdkodade värden baserat på GameVM.kt för Basic Grade
+    val totalEvents = 10
+    val eventIntervalSeconds = 2 // (2000ms / 1000)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) }
@@ -71,6 +77,11 @@ fun HomeScreen(
                 text = "High-Score = $highscore",
                 style = MaterialTheme.typography.headlineLarge
             )
+            Text(
+                modifier = Modifier.padding(8.dp),
+                text = "Current N-back: ${vm.nBack}",
+                style = MaterialTheme.typography.titleMedium
+            )
             // Todo: You'll probably want to change this "BOX" part of the composable
             Box(
                 modifier = Modifier.weight(1f),
@@ -80,6 +91,12 @@ fun HomeScreen(
                     Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    // NY KOD: Inställningsinformation (Detaljerade krav)
+                    Text(text = "Current Settings:", style = MaterialTheme.typography.titleMedium)
+                    Text(text = "N-back value: ${vm.nBack}", modifier = Modifier.padding(top = 4.dp))
+                    Text(text = "Events in a round: $totalEvents")
+                    Text(text = "Time between events: $eventIntervalSeconds seconds", modifier = Modifier.padding(bottom = 16.dp))
+
                     if (gameState.eventValue != -1) {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
@@ -105,12 +122,9 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(onClick = {
-                    // Todo: change this button behaviour
-                    scope.launch {
-                        snackBarHostState.showSnackbar(
-                            message = "Hey! you clicked the audio button"
-                        )
-                    }
+                    // Todo: change this button behaviour -> Implementerad ändring:
+                    vm.setGameType(GameType.Audio)
+                    navigateToGame()
                 }) {
                     Icon(
                         painter = painterResource(id = R.drawable.sound_on),
@@ -122,13 +136,9 @@ fun HomeScreen(
                 }
                 Button(
                     onClick = {
-                        // Todo: change this button behaviour
-                        scope.launch {
-                            snackBarHostState.showSnackbar(
-                                message = "Hey! you clicked the visual button",
-                                duration = SnackbarDuration.Short
-                            )
-                        }
+                        // Todo: change this button behaviour -> Implementerad ändring:
+                        vm.setGameType(GameType.Visual)
+                        navigateToGame()
                     }) {
                     Icon(
                         painter = painterResource(id = R.drawable.visual),
@@ -143,11 +153,11 @@ fun HomeScreen(
     }
 }
 
-@Preview
-@Composable
-fun HomeScreenPreview() {
-    // Since I am injecting a VM into my homescreen that depends on Application context, the preview doesn't work.
-    Surface(){
-        HomeScreen(FakeVM())
-    }
-}
+//@Preview
+//@Composable
+//fun HomeScreenPreview() {
+//    // Since I am injecting a VM into my homescreen that depends on Application context, the preview doesn't work.
+//    Surface(){
+//        HomeScreen(FakeVM())
+//    }
+//}

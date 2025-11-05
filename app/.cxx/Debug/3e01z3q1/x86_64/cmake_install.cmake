@@ -1,4 +1,4 @@
-# Install script for directory: /home/cmardini/AndroidStudioProjects/nback_Lab/app/src/main/cpp
+# Install script for directory: /home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/src/main/cpp
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -50,5 +50,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/cmardini/AndroidStudioProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86_64/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/3e01z3q1/x86_64/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

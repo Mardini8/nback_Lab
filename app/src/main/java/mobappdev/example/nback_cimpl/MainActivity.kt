@@ -11,6 +11,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import mobappdev.example.nback_cimpl.ui.screens.HomeScreen
 import mobappdev.example.nback_cimpl.ui.theme.NBack_CImplTheme
 import mobappdev.example.nback_cimpl.ui.viewmodels.GameVM
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import mobappdev.example.nback_cimpl.ui.screens.GameScreen
 
 /**
  * This is the MainActivity of the application
@@ -24,6 +28,13 @@ import mobappdev.example.nback_cimpl.ui.viewmodels.GameVM
  * Author: Yeetivity
  *
  */
+
+
+// Definiera rutter för navigering
+object Destinations {
+    const val HOME_ROUTE = "home"
+    const val GAME_ROUTE = "game"
+}
 
 
 class MainActivity : ComponentActivity() {
@@ -41,8 +52,31 @@ class MainActivity : ComponentActivity() {
                         factory = GameVM.Factory
                     )
 
-                    // Instantiate the homescreen
-                    HomeScreen(vm = gameViewModel)
+                    // Skapa NavController
+                    val navController = rememberNavController()
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = Destinations.HOME_ROUTE
+                    ) {
+                        // Hemskärmen
+                        composable(Destinations.HOME_ROUTE) {
+                            HomeScreen(
+                                vm = gameViewModel,
+                                navigateToGame = {
+                                    navController.navigate(Destinations.GAME_ROUTE)
+                                }
+                            )
+                        }
+
+                        // Spelskärmen
+                        composable(Destinations.GAME_ROUTE) {
+                            GameScreen(
+                                vm = gameViewModel
+                                // Lägg till navigateBack här om du vill
+                            )
+                        }
+                    }
                 }
             }
         }

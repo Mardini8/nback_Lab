@@ -1,1 +1,1 @@
-/home/cmardini/AndroidStudioProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64
+/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/3e01z3q1/obj/x86_64
