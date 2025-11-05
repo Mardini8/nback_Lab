@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +42,11 @@ fun GameScreen(
     val gameState by vm.gameState.collectAsState()
     val eventValue = gameState.eventValue
     val score by vm.score.collectAsState()
+
+    // NY KOD: Starta spelet automatiskt när skärmen visas
+    LaunchedEffect(Unit) {
+        vm.startGame()
+    }
 
     val buttonColor by animateColorAsState(
         targetValue = when (gameState.feedbackState) {
@@ -153,24 +159,22 @@ fun VisualStimuliGrid(activePosition: Int) {
 // NY KOMPONENT: Platshållare för Auditiv Stimuli (Basic requirement)
 @Composable
 fun AudioStimuliPlaceholder(eventValue: Int) {
-    // Mappar 1-9 till bokstäver A-I för simulering av "talad bokstav"
     val letters = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I")
-
-    // Visar bokstaven, eller '...' om spelet inte har startat/är slut
     val currentLetter = if (eventValue in 1..9) letters[eventValue - 1] else "..."
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = "Audio Stimuli (Simulated):",
+            text = "Audio Stimuli:",
             style = MaterialTheme.typography.headlineSmall
         )
         Text(
             text = currentLetter,
-            style = MaterialTheme.typography.displayLarge
+            style = MaterialTheme.typography.displayLarge,
+            modifier = Modifier.padding(vertical = 16.dp)
         )
         Text(
-            text = "(Här skulle Text-till-Tal spela upp ljudet)",
-            style = MaterialTheme.typography.bodySmall,
+            text = "(Listening to letter: $currentLetter)",
+            style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 8.dp)
         )
     }

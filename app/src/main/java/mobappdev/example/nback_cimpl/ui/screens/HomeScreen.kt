@@ -91,22 +91,10 @@ fun HomeScreen(
                     Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // NY KOD: Inställningsinformation (Detaljerade krav)
                     Text(text = "Current Settings:", style = MaterialTheme.typography.titleMedium)
                     Text(text = "N-back value: ${vm.nBack}", modifier = Modifier.padding(top = 4.dp))
                     Text(text = "Events in a round: $totalEvents")
                     Text(text = "Time between events: $eventIntervalSeconds seconds", modifier = Modifier.padding(bottom = 16.dp))
-
-                    if (gameState.eventValue != -1) {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = "Current eventValue is: ${gameState.eventValue}",
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                    Button(onClick = vm::startGame) {
-                        Text(text = "Generate eventValues")
-                    }
                 }
             }
             Text(

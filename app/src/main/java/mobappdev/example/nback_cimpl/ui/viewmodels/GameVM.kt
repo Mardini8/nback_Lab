@@ -17,6 +17,10 @@ import mobappdev.example.nback_cimpl.GameApplication
 import mobappdev.example.nback_cimpl.NBackHelper
 import mobappdev.example.nback_cimpl.data.UserPreferencesRepository
 
+import android.speech.tts.TextToSpeech
+import android.speech.tts.TextToSpeech.OnInitListener
+import java.util.Locale
+
 /**
  * This is the GameViewModel.
  *
@@ -49,8 +53,9 @@ interface GameViewModel {
 }
 
 class GameVM(
-    private val userPreferencesRepository: UserPreferencesRepository
-): GameViewModel, ViewModel() {
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val application: GameApplication // NY: Behöver application context för TTS
+): GameViewModel, ViewModel(), OnInitListener {
     private val _gameState = MutableStateFlow(GameState())
     override val gameState: StateFlow<GameState>
         get() = _gameState.asStateFlow()
@@ -71,6 +76,10 @@ class GameVM(
 
     private val nBackHelper = NBackHelper()  // Helper that generate the event array
     private var events = emptyArray<Int>()  // Array with all events
+
+    // NY KOD: TTS-implementation
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
 
     override fun setGameType(gameType: GameType) {
         // update the gametype in the gamestate
@@ -146,6 +155,39 @@ class GameVM(
         _gameState.value = _gameState.value.copy(feedbackState = FeedbackState.NONE)
     }
 
+    // NY: TTS callback
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val result = tts?.setLanguage(Locale.US)
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                Log.e("GameVM", "TTS language not supported")
+                ttsReady = false
+            } else {
+                ttsReady = true
+                Log.d("GameVM", "TTS initialized successfully")
+            }
+        } else {
+            Log.e("GameVM", "TTS initialization failed")
+            ttsReady = false
+        }
+    }
+
+    // NY: Funktion för att spela upp ljud
+    private fun speakLetter(position: Int) {
+        if (!ttsReady || tts == null) {
+            Log.w("GameVM", "TTS not ready")
+            return
+        }
+
+        // Mappar position 1-9 till bokstäver A-I
+        val letters = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I")
+        if (position in 1..9) {
+            val letter = letters[position - 1]
+            tts?.speak(letter, TextToSpeech.QUEUE_FLUSH, null, null)
+            Log.d("GameVM", "Speaking letter: $letter")
+        }
+    }
+
     // NY FUNKTION: runAudioGame
     private suspend fun runAudioGame() {
         // Denna loop driver det auditiva spelet
@@ -156,6 +198,7 @@ class GameVM(
             val isMatch = i >= nBack && events[i] == events[i - nBack]
 
             _gameState.value = gameState.value.copy(
+                eventValue = event,
                 currentEventIndex = i,
                 isMatchExpected = isMatch,
                 hasUserAttemptedMatch = false
@@ -163,6 +206,7 @@ class GameVM(
             )
 
             // TODO: Spela upp ljudet för 'event' (t.ex. bokstav 1-9)
+            speakLetter(event)
 
             // 2. Kontrollera om match missades (gäller för event efter n-back-positionen)
             if (i >= nBack && gameState.value.isMatchExpected && !gameState.value.hasUserAttemptedMatch) {
@@ -173,7 +217,17 @@ class GameVM(
 
             delay(eventInterval)
         }
+        // Återställ tillståndet efter spelet
+        _gameState.value = _gameState.value.copy(eventValue = -1, currentEventIndex = -1)
     }
+
+    // NY: Städa upp TTS när ViewModel förstörs
+    override fun onCleared() {
+        super.onCleared()
+        tts?.stop()
+        tts?.shutdown()
+    }
+
     // UPPDATERAD FUNKTION: runVisualGame
     private suspend fun runVisualGame(events: Array<Int>){
         for (i in events.indices) {
@@ -211,7 +265,7 @@ class GameVM(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[APPLICATION_KEY] as GameApplication)
-                GameVM(application.userPreferencesRespository)
+                GameVM(application.userPreferencesRespository, application)
             }
         }
     }
@@ -223,6 +277,8 @@ class GameVM(
                 _highscore.value = it
             }
         }
+        // NY: Initiera TTS
+        tts = TextToSpeech(application, this)
     }
 }
 
