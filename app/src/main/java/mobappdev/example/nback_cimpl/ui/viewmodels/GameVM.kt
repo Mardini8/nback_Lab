@@ -110,11 +110,6 @@ class GameVM(
                 GameType.AudioVisual -> runAudioVisualGame()
                 GameType.Visual -> runVisualGame(events)
             }
-            // Todo: update the highscore - implementerat
-            // Hantera highscore när spelet är slut
-            if (_score.value > _highscore.value) {
-                userPreferencesRepository.saveHighScore(_score.value) // Sparar highscore persistent [cite: 132]
-            }
         }
     }
 
@@ -217,6 +212,14 @@ class GameVM(
 
             delay(eventInterval)
         }
+
+        // Uppdatera highscore baserat på correctResponses
+        if (gameState.value.correctResponses > _highscore.value) {
+            viewModelScope.launch {
+                userPreferencesRepository.saveHighScore(gameState.value.correctResponses)
+            }
+        }
+
         // Återställ tillståndet efter spelet
         _gameState.value = _gameState.value.copy(eventValue = -1, currentEventIndex = -1)
     }
@@ -251,6 +254,13 @@ class GameVM(
             }
 
             delay(eventInterval)
+        }
+
+        // Uppdatera highscore baserat på correctResponses
+        if (gameState.value.correctResponses > _highscore.value) {
+            viewModelScope.launch {
+                userPreferencesRepository.saveHighScore(gameState.value.correctResponses)
+            }
         }
 
         // Slut på spelet

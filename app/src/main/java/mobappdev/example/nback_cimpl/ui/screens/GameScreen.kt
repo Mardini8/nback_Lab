@@ -23,14 +23,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import mobappdev.example.nback_cimpl.ui.viewmodels.FakeVM
 import mobappdev.example.nback_cimpl.ui.viewmodels.GameType
 import mobappdev.example.nback_cimpl.ui.viewmodels.GameViewModel
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.graphics.Color
 import mobappdev.example.nback_cimpl.ui.viewmodels.FeedbackState
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.style.TextAlign
+import mobappdev.example.nback_cimpl.R
 
 /**
  * Huvudkomponenten för spelskärmen
@@ -41,7 +44,6 @@ fun GameScreen(
 ) {
     val gameState by vm.gameState.collectAsState()
     val eventValue = gameState.eventValue
-    val score by vm.score.collectAsState()
 
     // NY KOD: Starta spelet automatiskt när skärmen visas
     LaunchedEffect(Unit) {
@@ -78,13 +80,6 @@ fun GameScreen(
             text = "Correct Responses: ${gameState.correctResponses}",
             style = MaterialTheme.typography.titleMedium
         )
-        // Visar nuvarande poäng
-        Text(
-            text = "Score: ${score}",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
         // --- 2. Stimuli-visning (Visuell eller Auditiv) ---
         Box(
             modifier = Modifier
@@ -159,23 +154,28 @@ fun VisualStimuliGrid(activePosition: Int) {
 // NY KOMPONENT: Platshållare för Auditiv Stimuli (Basic requirement)
 @Composable
 fun AudioStimuliPlaceholder(eventValue: Int) {
-    val letters = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I")
-    val currentLetter = if (eventValue in 1..9) letters[eventValue - 1] else "..."
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = "Audio Stimuli:",
-            style = MaterialTheme.typography.headlineSmall
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Icon(
+            painter = painterResource(id = R.drawable.sound_on),
+            contentDescription = "Audio Playing",
+            modifier = Modifier
+                .size(120.dp)
+                .padding(bottom = 24.dp),
+            tint = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = currentLetter,
-            style = MaterialTheme.typography.displayLarge,
-            modifier = Modifier.padding(vertical = 16.dp)
+            text = "Listen to the audio",
+            style = MaterialTheme.typography.headlineMedium
         )
         Text(
-            text = "(Listening to letter: $currentLetter)",
+            text = "Press MATCH when you hear a repeat",
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 8.dp)
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp, start = 32.dp, end = 32.dp)
         )
     }
 }
