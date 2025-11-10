@@ -6,6 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import mobappdev.example.nback_cimpl.ui.screens.HomeScreen
@@ -14,8 +17,9 @@ import mobappdev.example.nback_cimpl.ui.viewmodels.GameVM
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import mobappdev.example.nback_cimpl.ui.screens.GameScreen
-
+import mobappdev.example.nback_cimpl.ui.screens.SettingsScreen
 /**
  * This is the MainActivity of the application
  *
@@ -34,6 +38,7 @@ import mobappdev.example.nback_cimpl.ui.screens.GameScreen
 object Destinations {
     const val HOME_ROUTE = "home"
     const val GAME_ROUTE = "game"
+    const val SETTINGS_ROUTE = "settings"
 }
 
 
@@ -54,6 +59,8 @@ class MainActivity : ComponentActivity() {
 
                     // Skapa NavController
                     val navController = rememberNavController()
+                    val scope = rememberCoroutineScope()
+                    val settings by gameViewModel.gameSettings.collectAsState()
 
                     NavHost(
                         navController = navController,
@@ -65,6 +72,9 @@ class MainActivity : ComponentActivity() {
                                 vm = gameViewModel,
                                 navigateToGame = {
                                     navController.navigate(Destinations.GAME_ROUTE)
+                                },
+                                navigateToSettings = {
+                                    navController.navigate(Destinations.SETTINGS_ROUTE)
                                 }
                             )
                         }
@@ -72,10 +82,27 @@ class MainActivity : ComponentActivity() {
                         // Spelskärmen
                         composable(Destinations.GAME_ROUTE) {
                             GameScreen(
-                                vm = gameViewModel
-                                // Lägg till navigateBack här om du vill
+                                vm = gameViewModel,
+                                onNavigateHome = {
+                                    navController.popBackStack() // Går tillbaka till föregående skärm (HomeScreen)
+                                }                            )
+                        }
+                        composable(Destinations.SETTINGS_ROUTE) {
+                            SettingsScreen(
+                                currentSettings = settings,
+                                onSaveSettings = { newSettings ->
+                                    scope.launch {
+                                        (application as GameApplication)
+                                            .userPreferencesRespository
+                                            .saveGameSettings(newSettings)
+                                    }
+                                },
+                                onNavigateBack = {
+                                    navController.popBackStack()
+                                }
                             )
                         }
+
                     }
                 }
             }

@@ -1,0 +1,1 @@
+/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/5u1x2v41/obj/x86_64

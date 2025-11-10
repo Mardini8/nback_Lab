@@ -1,0 +1,4 @@
+/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/5u1x2v41/x86_64/CMakeFiles/nback_cimpl.dir
+/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/5u1x2v41/x86_64/CMakeFiles/JniBridge.dir
+/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/5u1x2v41/x86_64/CMakeFiles/edit_cache.dir
+/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/.cxx/Debug/5u1x2v41/x86_64/CMakeFiles/rebuild_cache.dir

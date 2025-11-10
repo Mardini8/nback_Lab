@@ -4,19 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,12 +27,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import mobappdev.example.nback_cimpl.R
-import mobappdev.example.nback_cimpl.ui.viewmodels.FakeVM
 import mobappdev.example.nback_cimpl.ui.viewmodels.GameViewModel
 import mobappdev.example.nback_cimpl.ui.viewmodels.GameType
 
@@ -51,16 +48,20 @@ import mobappdev.example.nback_cimpl.ui.viewmodels.GameType
 @Composable
 fun HomeScreen(
     vm: GameViewModel,
-    navigateToGame: () -> Unit
+    navigateToGame: () -> Unit,
+    navigateToSettings: () -> Unit // NY parameter
 ) {
     val highscore by vm.highscore.collectAsState()
     val gameState by vm.gameState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Hårdkodade värden baserat på GameVM.kt för Basic Grade
-    val totalEvents = 10
-    val eventIntervalSeconds = 2 // (2000ms / 1000)
+    // NY: Hämta settings
+    val settings by vm.gameSettings.collectAsState()
+
+//    // Hårdkodade värden baserat på GameVM.kt för Basic Grade
+//    val totalEvents = 10
+//    val eventIntervalSeconds = 2 // (2000ms / 1000)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) }
@@ -77,12 +78,7 @@ fun HomeScreen(
                 text = "High-Score = $highscore",
                 style = MaterialTheme.typography.headlineLarge
             )
-            Text(
-                modifier = Modifier.padding(8.dp),
-                text = "Current N-back: ${vm.nBack}",
-                style = MaterialTheme.typography.titleMedium
-            )
-            // Todo: You'll probably want to change this "BOX" part of the composable
+
             Box(
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.Center
@@ -92,50 +88,103 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(text = "Current Settings:", style = MaterialTheme.typography.titleMedium)
-                    Text(text = "N-back value: ${vm.nBack}", modifier = Modifier.padding(top = 4.dp))
-                    Text(text = "Events in a round: $totalEvents")
-                    Text(text = "Time between events: $eventIntervalSeconds seconds", modifier = Modifier.padding(bottom = 16.dp))
+                    Text(text = "N-back value: ${settings.nBack}", modifier = Modifier.padding(top = 4.dp))
+                    Text(text = "Events in a round: ${settings.numberOfEvents}")
+                    Text(text = "Time between events: ${settings.eventInterval / 1000} seconds")
+                    Text(text = "Grid size: ${settings.gridSize}x${settings.gridSize}")
+                    Text(text = "Number of letters: ${settings.numberOfLetters}", modifier = Modifier.padding(bottom = 16.dp))
+
+                    // Settings Button
+                    Button(
+                        onClick = navigateToSettings,
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text("⚙️ Settings")
+                    }
                 }
             }
+
             Text(
                 modifier = Modifier.padding(16.dp),
                 text = "Start Game".uppercase(),
                 style = MaterialTheme.typography.displaySmall
             )
-            Row(
+            // Tre knappar: Audio, Visual, AudioVisual
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = {
-                    // Todo: change this button behaviour -> Implementerad ändring:
-                    vm.setGameType(GameType.Audio)
-                    navigateToGame()
-                }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.sound_on),
-                        contentDescription = "Sound",
-                        modifier = Modifier
-                            .height(48.dp)
-                            .aspectRatio(3f / 2f)
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Button(
+                        onClick = {
+                            vm.setGameType(GameType.Audio)
+                            navigateToGame()
+                        },
+                        modifier = Modifier.weight(1f).padding(end = 4.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.sound_on),
+                            contentDescription = "Sound",
+                            modifier = Modifier
+                                .height(48.dp)
+                                .aspectRatio(3f / 2f)
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            vm.setGameType(GameType.Visual)
+                            navigateToGame()
+                        },
+                        modifier = Modifier.weight(1f).padding(start = 4.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.visual),
+                            contentDescription = "Visual",
+                            modifier = Modifier
+                                .height(48.dp)
+                                .aspectRatio(3f / 2f)
+                        )
+                    }
                 }
+
+                // Dual-knapp
                 Button(
                     onClick = {
-                        // Todo: change this button behaviour -> Implementerad ändring:
-                        vm.setGameType(GameType.Visual)
+                        vm.setGameType(GameType.AudioVisual)
                         navigateToGame()
-                    }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.visual),
-                        contentDescription = "Visual",
-                        modifier = Modifier
-                            .height(48.dp)
-                            .aspectRatio(3f / 2f)
-                    )
+                    },
+                    modifier = Modifier.fillMaxWidth(0.8f)
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.sound_on),
+                            contentDescription = "Audio",
+                            modifier = Modifier.size(32.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = "+", style = MaterialTheme.typography.headlineSmall)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            painter = painterResource(id = R.drawable.visual),
+                            contentDescription = "Visual",
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
                 }
+                Text(
+                    text = "Dual N-Back",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
             }
         }
     }
