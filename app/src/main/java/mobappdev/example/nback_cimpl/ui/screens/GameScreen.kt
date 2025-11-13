@@ -79,7 +79,6 @@ fun GameScreen(
             style = MaterialTheme.typography.titleMedium
         )
 
-        // Visa olika stats beroende på gameType
         when (gameState.gameType) {
             GameType.AudioVisual -> {
                 Text(
@@ -158,10 +157,8 @@ fun GameScreen(
             }
         }
 
-        // Knappar
         when (gameState.gameType) {
             GameType.AudioVisual -> {
-                // Två knappar för dual-mode
                 Button(
                     onClick = {
                         vm.checkMatch()
@@ -193,7 +190,6 @@ fun GameScreen(
                 }
             }
             else -> {
-                // En knapp för single-mode
                 Button(
                     onClick = {
                         vm.checkMatch()
@@ -210,11 +206,10 @@ fun GameScreen(
                 }
             }
         }
-        // NY KOD: Back to Home knapp
         OutlinedButton(
             onClick = {
-                vm.stopGame() // Stoppa spelet först
-                onNavigateHome() // Sedan navigera
+                vm.stopGame()
+                onNavigateHome()
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -255,7 +250,6 @@ fun VisualStimuliGrid(activePosition: Int, gridSize: Int = 3) {
         }
     }
 }
-// NY KOMPONENT: Platshållare för Auditiv Stimuli (Basic requirement)
 @Composable
 fun AudioStimuliPlaceholder(eventValue: Int) {
     Column(

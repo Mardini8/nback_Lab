@@ -49,19 +49,14 @@ import mobappdev.example.nback_cimpl.ui.viewmodels.GameType
 fun HomeScreen(
     vm: GameViewModel,
     navigateToGame: () -> Unit,
-    navigateToSettings: () -> Unit // NY parameter
+    navigateToSettings: () -> Unit
 ) {
     val highscore by vm.highscore.collectAsState()
     val gameState by vm.gameState.collectAsState()
     val snackBarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // NY: Hämta settings
     val settings by vm.gameSettings.collectAsState()
-
-//    // Hårdkodade värden baserat på GameVM.kt för Basic Grade
-//    val totalEvents = 10
-//    val eventIntervalSeconds = 2 // (2000ms / 1000)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) }
@@ -94,7 +89,6 @@ fun HomeScreen(
                     Text(text = "Grid size: ${settings.gridSize}x${settings.gridSize}")
                     Text(text = "Number of letters: ${settings.numberOfLetters}", modifier = Modifier.padding(bottom = 16.dp))
 
-                    // Settings Button
                     Button(
                         onClick = navigateToSettings,
                         modifier = Modifier.padding(top = 8.dp)
@@ -109,7 +103,6 @@ fun HomeScreen(
                 text = "Start Game".uppercase(),
                 style = MaterialTheme.typography.displaySmall
             )
-            // Tre knappar: Audio, Visual, AudioVisual
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -153,7 +146,6 @@ fun HomeScreen(
                     }
                 }
 
-                // Dual-knapp
                 Button(
                     onClick = {
                         vm.setGameType(GameType.AudioVisual)
@@ -189,12 +181,3 @@ fun HomeScreen(
         }
     }
 }
-
-//@Preview
-//@Composable
-//fun HomeScreenPreview() {
-//    // Since I am injecting a VM into my homescreen that depends on Application context, the preview doesn't work.
-//    Surface(){
-//        HomeScreen(FakeVM())
-//    }
-//}

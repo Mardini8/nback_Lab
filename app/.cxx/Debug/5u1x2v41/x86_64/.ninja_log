@@ -1,5 +1,5 @@
 # ninja log v5
-0	24	1762798825631059302	CMakeFiles/nback_cimpl.dir/nback.c.o	fc49574abdfc505
-0	25	1762798825632059314	CMakeFiles/JniBridge.dir/JniBridge.c.o	70754590710384d
-24	40	1762798825645059483	/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/5u1x2v41/obj/x86_64/libnback_cimpl.so	1394b6809de76b31
-40	59	1762798825664059727	/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/5u1x2v41/obj/x86_64/libJniBridge.so	ac2378054ead494d
+0	23	1763032435429715289	CMakeFiles/nback_cimpl.dir/nback.c.o	fc49574abdfc505
+0	24	1763032435430715315	CMakeFiles/JniBridge.dir/JniBridge.c.o	70754590710384d
+24	38	1763032435443715649	/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/5u1x2v41/obj/x86_64/libnback_cimpl.so	1394b6809de76b31
+38	51	1763032435456715983	/home/cmardini/AndroidStudioProjects/KotlinProjects/nback_Lab/app/build/intermediates/cxx/Debug/5u1x2v41/obj/x86_64/libJniBridge.so	ac2378054ead494d

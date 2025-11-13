@@ -33,8 +33,6 @@ import mobappdev.example.nback_cimpl.ui.screens.SettingsScreen
  *
  */
 
-
-// Definiera rutter för navigering
 object Destinations {
     const val HOME_ROUTE = "home"
     const val GAME_ROUTE = "game"
@@ -57,7 +55,6 @@ class MainActivity : ComponentActivity() {
                         factory = GameVM.Factory
                     )
 
-                    // Skapa NavController
                     val navController = rememberNavController()
                     val scope = rememberCoroutineScope()
                     val settings by gameViewModel.gameSettings.collectAsState()
@@ -66,7 +63,6 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         startDestination = Destinations.HOME_ROUTE
                     ) {
-                        // Hemskärmen
                         composable(Destinations.HOME_ROUTE) {
                             HomeScreen(
                                 vm = gameViewModel,
@@ -79,12 +75,11 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // Spelskärmen
                         composable(Destinations.GAME_ROUTE) {
                             GameScreen(
                                 vm = gameViewModel,
                                 onNavigateHome = {
-                                    navController.popBackStack() // Går tillbaka till föregående skärm (HomeScreen)
+                                    navController.popBackStack()
                                 }                            )
                         }
                         composable(Destinations.SETTINGS_ROUTE) {
